@@ -1,0 +1,49 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="dark">
+<meta name="description" content="A read-only demo of a two-bot paper-trading dashboard. All data is fictional.">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<title>Signal Room | Paper Trading Demo</title>
+<link rel="stylesheet" href="style.css">
+<script src="app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#brains">Skip to bots</a>
+<header class="masthead"><div class="frame mast-inner"><a class="logo" href="#top" aria-label="Signal Room home"><span class="mark" aria-hidden="true">⌁</span><span>SIGNAL<span class="logo-light">ROOM</span></span></a><div class="mast-badges"><span class="badge demo">DEMO DATA</span><span class="badge lock">READ ONLY</span></div></div></header>
+<main class="frame" id="top">
+<section class="hero" aria-labelledby="hero-title">
+<div class="eyebrow"><b></b> PAPER TRADING / OBSERVATION DECK</div>
+<h1 id="hero-title">Inside the <span>bots.</span></h1>
+<p class="intro">See what each bot is watching, why it makes a move, and how its paper trades are doing.</p>
+<div class="session"><span><b></b> Fictional session</span><span>10:42 AM ET snapshot</span><span class="desktop-only">No live feed connected</span></div>
+</section>
+<div class="section-bar" id="brains"><h2>Bot brains</h2><span>01 / 02</span></div>
+<nav class="bot-jump" aria-label="Jump to bot"><a href="#kiro">01 <strong>Kiro</strong><span>↓</span></a><a href="#antigravity">02 <strong>Antigravity</strong><span>↓</span></a></nav>
+<div class="boards" id="boards"></div>
+<noscript><p>Turn on JavaScript to see the demo dashboard. No real trades or controls are connected.</p></noscript>
+</main>
+<footer class="frame footer"><span>SIGNAL ROOM / SANDBOX</span><span>Fictional examples only. No broker connection or trading controls.</span></footer>
+<template id="brain-drawing">
+<svg viewBox="0 0 420 184" aria-hidden="true" class="brain-svg">
+ <path class="orbit" d="M38 93h344M210 8v171M97 35l226 116M97 151 323 35"/>
+ <ellipse class="orbit" cx="210" cy="93" rx="151" ry="75"/>
+ <path class="ticks" d="M56 30v12m-6-6h12m299 114v12m-6-6h12M366 28v8m-4-4h8M57 145v8m-4-4h8"/>
+ <g transform="translate(0 -7)">
+  <path class="brain-zone scan-zone" data-zone="scan" d="M209 57Q192 32 168 51Q146 45 137 68Q115 73 116 97Q101 113 120 132Q120 152 144 155Q156 176 183 167L173 145 177 114 187 100V82Z"/>
+  <path class="brain-zone check-zone" data-zone="check" d="M209 57 231 82v18l10 14 4 31-8 22Q221 178 209 160Q199 178 183 167l-10-22 4-31 10-14V82Z"/>
+  <path class="brain-zone manage-zone" data-zone="manage" d="M209 57Q228 32 252 51Q274 45 283 68Q305 73 304 97Q319 113 300 132Q300 152 276 155Q264 176 237 167l8-22-4-31-10-14V82Z"/>
+  <path class="brain-wire" d="M209 57v103M168 51v20l19 11v18l22 13 22-13V82l21-11V51M137 68l20 15v19l20 12h32m0 0h32l22-12V83l20-15M116 97l23 16 18-11m-18 11v19h22l16-18m-33 41 17-23 22 14v21m-6-53 6 32 26-8 28 8 4-32m-4 32v21m0-21 22-14 17 23m-35-41 18 18h22v-19l-18-11m18 11 23-16"/>
+  <path class="route" data-link="scan" d="M64 100h36l39 13 18-11V83l30-1v18"/>
+  <path class="route" data-link="check" d="M187 100l22 13 22-13"/>
+  <path class="route" data-link="manage" d="M231 100h26l24 13 37-13h38"/>
+  <circle class="node-halo" data-halo="scan" cx="157" cy="83" r="13"/><circle class="node" data-node="scan" cx="157" cy="83" r="5"/>
+  <circle class="node-halo" data-halo="check" cx="209" cy="113" r="13"/><circle class="node" data-node="check" cx="209" cy="113" r="5"/>
+  <circle class="node-halo" data-halo="manage" cx="281" cy="113" r="13"/><circle class="node" data-node="manage" cx="281" cy="113" r="5"/>
+ </g>
+</svg>
+</template>
+</body>
+</html>
