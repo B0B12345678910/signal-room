@@ -10,6 +10,7 @@ const bots = [
   positions:[{symbol:'QQQ',shares:1,entry:491.75,mark:488.75}],
   trades:[{time:'10:25',symbol:'QQQ',side:'Sell',qty:1,price:487.25,pnl:-4.50},{time:'10:02',symbol:'QQQ',side:'Buy',qty:2,price:491.75}]}
 ];
+const displayName=(bot)=>({kiro:'TEST 1',antigravity:'TEST 2'}[bot.id]??'BOT');
 const usd = new Intl.NumberFormat('en-US',{style:'currency',currency:'USD'});
 const signed = (n) => `${n > 0 ? '+' : n < 0 ? '−' : ''}${usd.format(Math.abs(n))}`;
 const tone = (n) => n > 0 ? 'up' : n < 0 ? 'down' : '';
@@ -21,8 +22,8 @@ const el = (tag, cls, text) => {
 };
 function metric(name,value,cls){const d=el('div','metric');d.append(el('dt','',name),el('dd',cls,value));return d;}
 function listOf(name, rows, empty){const ul=el('ul',name);if(!rows.length) return el('p','empty',empty);ul.append(...rows);return ul;}
-function event([time,kind,title,detail]){
- const row=el('li','event'), stamp=el('time','',time), body=el('div');stamp.dateTime=time;
+function event([time,kind,title,detail,,, ,fresh]){
+ const row=el('li',fresh?'event event-new':'event'), stamp=el('time','',time), body=el('div');stamp.dateTime=time;
  body.append(el('span',`event-type ${kind.toLowerCase()}-type`,kind.toUpperCase()),el('strong','',title),el('p','',detail));row.append(stamp,body);return row;
 }
 function position({symbol,shares,entry,mark}){
@@ -39,7 +40,7 @@ function trade({time,symbol,side,qty,price,pnl}){
 function makeBoard(bot){
  const {id}=bot;
  const board=el('article',`board ${bot.tone??''}`);board.id=id;board.setAttribute('aria-labelledby',`${id}-title`);
- const head=el('div','bot-head'), title=el('div'), name=el('h3','',bot.name), status=el('span','status');
+ const head=el('div','bot-head'), title=el('div'), name=el('h3','',bot.label??displayName(bot)), status=el('span','status');
  name.id=`${id}-title`;title.append(el('div','kicker',`BOT ${bot.n}`),name);status.append(el('b'),document.createTextNode(bot.status));head.append(title,status);
  const watch=el('p','watch');watch.append(el('span','','WATCHLIST'),...bot.watch.map(s=>el('span','',s)));
  const metrics=el('dl','metrics'),realized=bot.realized??bot.trades.reduce((total,t)=>total+(t.pnl??0),0),unrealized=bot.unrealized===null?null:bot.unrealized??bot.positions.reduce((total,p)=>total+(p.mark-p.entry)*p.shares,0),net=unrealized===null?null:realized+unrealized;
@@ -51,8 +52,8 @@ function makeBoard(bot){
  if(meter.children.length)scoreboard.append(meter);
  if(!bot.incomplete&&(!bot.awaiting||results.length))scoreboard.append(el('p','score-note',`Realized from closed trades: ${signed(results.reduce((sum,t)=>sum+t.pnl,0))}`));
  const statusNote=el('p','score-note',bot.incomplete?'Trade count and win rate may be incomplete.':bot.note||'');if(statusNote.textContent)scoreboard.append(statusNote);
- metrics.append(metric(net===null?'Realized P&L':'Session P&L',bot.awaiting?'N/A':signed(net??realized),bot.awaiting?'':tone(net??realized)),metric('Open positions',bot.awaiting?'N/A':bot.positions.length),metric('Closed trades',bot.incomplete?'Partial':bot.awaiting&&!results.length?'N/A':results.length));
- const tabs=el('div','tabs'), views=el('div','views');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',`${bot.name} views`);
+ metrics.append(metric(net===null?'Realized P&L':'Session P&L',bot.awaiting?'N/A':signed(net??realized),bot.awaiting?'':tone(net??realized)+(bot.tick?' pnl-tick':'')),metric('Open positions',bot.awaiting?'N/A':bot.positions.length),metric('Closed trades',bot.incomplete?'Partial':bot.awaiting&&!results.length?'N/A':results.length));
+ const tabs=el('div','tabs'), views=el('div','views');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',`${bot.label??displayName(bot)} views`);
  const definitions=[['Decision log','Decision log · ET',listOf('events',bot.events.map(event),'No decisions yet.')],['Positions',bot.live?'Positions at last reported snapshot':'Open paper positions',listOf('positions',bot.positions.map(position),bot.awaiting?'No position snapshot for this date.':'No open paper positions.')],['Trades',bot.live?'Reported paper trades':'Session paper fills',listOf('trades',bot.trades.map(trade),'No paper fills yet.')]];
  const select=(idx,focus=false)=>{
   [...tabs.children].forEach((t,i)=>{t.setAttribute('aria-selected',i===idx);t.tabIndex=i===idx?0:-1;views.children[i].hidden=i!==idx;});
@@ -71,6 +72,6 @@ function makeBoard(bot){
  board.append(head,scoreboard,watch,metrics,tabs,views);
  return board;
 }
-function drawBoards(models){document.querySelector('#boards').replaceChildren(...models.map(makeBoard));}
+function drawBoards(models){const root=document.querySelector('#boards');const active=document.activeElement,focusId=root.contains(active)?active.id:'';const picks=[...root.querySelectorAll('[role="tab"][aria-selected="true"]')].map(x=>x.id);root.replaceChildren(...models.map(makeBoard));picks.forEach(id=>{const target=document.getElementById(id);if(target)target.click()});if(focusId)document.getElementById(focusId)?.focus({preventScroll:true});}
 
 if(!document.querySelector("#run-date"))drawBoards(bots);
