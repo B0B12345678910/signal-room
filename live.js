@@ -13,6 +13,7 @@ const api=(path,{method='GET',body,token}={})=>fetch(project+path,{method,mode:'
 function signedOut(message=''){
  clearInterval(interval); interval=null; auth=null;last='';
  q('access').hidden=false;q('live-access').hidden=true;q('data-view').hidden=true;
+ if(q('account')){q('account').hidden=true;q('account').open=false;q('change-password').reset();q('password-status').textContent='';}
  q('boards').replaceChildren();q('access-status').textContent=message;
 }
 function mapRow(r){
@@ -56,11 +57,37 @@ if(isDemo){
    const r=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:q('login-email').value.trim(),password:q('login-password').value}});
    if(!r.ok)throw new Error(r.status===400||r.status===401?'credentials':'network');
    const a=await r.json(); if(typeof a.access_token!=='string'||!Number.isFinite(a.expires_in))throw new Error('network');
-   auth={token:a.access_token,until:Date.now()/1000+a.expires_in};q('login-password').value='';
-   q('access').hidden=true;q('live-access').hidden=false;q('data-view').hidden=false;
+   auth={token:a.access_token,until:Date.now()/1000+a.expires_in,email:q('login-email').value.trim(),uid:a.user?.id};q('login-password').value='';
+   q('access').hidden=true;q('live-access').hidden=false;q('data-view').hidden=false;if(q('account'))q('account').hidden=false;
    q('feed-status').textContent='Loading private feed…';await refresh();if(auth)interval=setInterval(refresh,45000);
   }catch(err){q('access-status').textContent=err.message==='credentials'?'Sign-in failed. Check your email and viewer password.':'Could not reach the private feed. Try again.';}
   finally{button.disabled=false;}
+ });
+ q('change-password')?.addEventListener('submit',async(e)=>{
+  e.preventDefault();if(!auth)return;
+  const session=auth,button=e.currentTarget.querySelector('button'),status=q('password-status');
+  const next=q('new-password').value,current=q('current-password').value;
+  if(next!==q('confirm-password').value){status.textContent='The new passwords do not match.';return;}
+  if(next.length<8||new TextEncoder().encode(next).length>72){status.textContent='Use at least 8 characters and no more than 72 bytes.';return;}
+  if(next===current){status.textContent='Choose a different password.';return;}
+  button.disabled=true;q('sign-out').disabled=true;status.textContent='Checking your current password…';
+  let fresh;
+  try{
+   const verify=await api('/auth/v1/token?grant_type=password',{method:'POST',body:{email:session.email,password:current}});
+   if(verify.status===400||verify.status===401){status.textContent='Your current password did not match.';return;}
+   if(!verify.ok)throw new Error('auth');
+   fresh=await verify.json();if(!session.uid||fresh.user?.id!==session.uid||typeof fresh.access_token!=='string')throw new Error('auth');
+   if(auth!==session)return;
+   const changed=await api('/auth/v1/user',{method:'PUT',token:fresh.access_token,body:{password:next}});
+   if(changed.status===422||changed.status===400){status.textContent='This password was not accepted. Try a longer password you have not used before.';return;}
+   if(!changed.ok)throw new Error('auth');
+   signedOut('Password changed. Sign in again with your new password.');
+  }catch{status.textContent='Could not confirm the change. Try signing in with the new password before retrying.';}
+  finally{
+   q('change-password').reset();button.disabled=false;q('sign-out').disabled=false;
+   if(typeof fresh?.access_token==='string')api('/auth/v1/logout?scope=local',{method:'POST',token:fresh.access_token}).catch(()=>{});
+   if(!auth)api('/auth/v1/logout?scope=local',{method:'POST',token:session.token}).catch(()=>{});
+  }
  });
  q('sign-out').addEventListener('click',()=>{const old=auth;signedOut('Signed out.');if(old)api('/auth/v1/logout?scope=local',{method:'POST',token:old.token}).catch(()=>{});});
  document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh();});
