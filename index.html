@@ -28,6 +28,14 @@
 <p id="access-status" role="status"></p><a href="?demo" class="mode-link">Open fictional demo</a>
 </section>
 <section id="live-access" class="access live-access" hidden><p id="feed-status" role="status"></p><button type="button" id="sign-out">Sign out</button></section>
+<details class="access account" id="account" hidden><summary>Change viewer password</summary>
+<p>Use your current Signal Room password, then choose a new one. We recommend a long password you haven't shared or used elsewhere.</p>
+<form id="change-password">
+<label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
+<label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
+<label>Repeat new password<input id="confirm-password" type="password" autocomplete="new-password" minlength="8" required></label>
+<button type="submit">Save new password</button>
+</form><p id="password-status" role="status"></p></details>
 <p id="demo-access" hidden><a href="./" class="mode-link">Back to private feed</a></p>
 <div id="data-view" hidden>
 <div class="section-bar" id="brains"><h2>Bot brains</h2><span>01 / 02</span></div>
