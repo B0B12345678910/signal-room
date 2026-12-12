@@ -18,6 +18,7 @@
 <section class="hero" aria-labelledby="hero-title">
 <div class="eyebrow"><b></b> PAPER TRADING / OBSERVATION DECK</div>
 <h1 id="hero-title">Paper trading <span>desk.</span></h1>
+<div class="hero-pills"><span class="badge" id="market-status">Checking market hours</span><span class="badge" id="refresh-status" hidden>READ ONLY</span></div>
 <p class="intro">Review both bots side by side. See what they did, how each session ended, and what made them pass on a trade.</p>
 
 </section>
@@ -38,11 +39,14 @@
 </form><p id="password-status" role="status"></p></details>
 <p id="demo-access" hidden><a href="./" class="mode-link">Back to private feed</a></p>
 <div id="data-view" hidden>
+<section class="arena" aria-labelledby="arena-title"><div class="arena-top"><div><div class="eyebrow">PERFORMANCE / CLOSED SESSIONS</div><h2 id="arena-title">Head to head</h2></div><button type="button" id="reveal-names" aria-pressed="false">Reveal names</button></div>
+<div id="match-score" class="match-score"></div><p id="match-leader" class="score-note" role="status"></p>
+<div class="chart-head"><strong>Cumulative realized P&amp;L</strong><div class="demo-actions" id="demo-actions" hidden><button type="button" id="demo-live">Preview live update</button><button type="button" id="demo-confetti">Preview celebration</button></div></div><div class="curve" id="curve"></div><p class="score-note" id="curve-note"></p></section>
 <section class="history" id="brains" aria-labelledby="history-title">
 <div><div class="eyebrow">SESSION ARCHIVE / ET</div><h2 id="history-title">Run history</h2><p id="date-summary" role="status"></p></div>
 <div class="dates"><label for="run-date">Session date (ET)</label><div class="date-controls"><button id="prior-date" type="button" aria-label="Previous date">←</button><input id="run-date" type="date"><button id="next-date" type="button" aria-label="Next date">→</button></div><button type="button" id="latest-date" hidden>Most recent reported session</button></div></section>
 <div class="section-bar"><h2>Bot scorecards</h2><span>01 / 02</span></div>
-<nav class="bot-jump" aria-label="Jump to bot"><a href="#kiro">01 <strong>Kiro</strong><span>↓</span></a><a href="#antigravity">02 <strong>Antigravity</strong><span>↓</span></a></nav>
+<nav class="bot-jump" aria-label="Jump to bot"><a href="#kiro">01 <strong id="jump-kiro">TEST 1</strong><span>↓</span></a><a href="#antigravity">02 <strong id="jump-antigravity">TEST 2</strong><span>↓</span></a></nav>
 <div class="boards" id="boards"></div>
 <noscript><p>Turn on JavaScript to see the demo dashboard. No real trades or controls are connected.</p></noscript>
 </div>
