@@ -6,14 +6,14 @@
 <meta name="color-scheme" content="dark">
 <meta name="description" content="A read-only demo of a two-bot paper-trading dashboard. All data is fictional.">
 <meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://xsjszyfqkvdwormvewnw.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
-<title>Signal Room | Paper Trading Demo</title>
+<title>Trade Watcher | Paper Trading Demo</title>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
 <script src="live.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#brains">Skip to run history</a>
-<header class="masthead"><div class="frame mast-inner"><a class="logo" href="#top" aria-label="Signal Room home"><span class="mark" aria-hidden="true">⌁</span><span>SIGNAL<span class="logo-light">ROOM</span></span></a><div class="mast-badges"><span class="badge demo" id="mode-label">PRIVATE FEED</span><span class="badge lock">READ ONLY</span></div></div></header>
+<header class="masthead"><div class="frame mast-inner"><a class="logo" href="#top" aria-label="Trade Watcher home"><span class="mark" aria-hidden="true">⌁</span><span>TRADE<span class="logo-light">WATCHER</span></span></a><div class="mast-badges"><span class="badge demo" id="mode-label">PRIVATE FEED</span><span class="badge lock">READ ONLY</span></div></div></header>
 <main class="frame" id="top">
 <section class="hero" aria-labelledby="hero-title">
 <div class="eyebrow"><b></b> PAPER TRADING / OBSERVATION DECK</div>
@@ -24,13 +24,13 @@
 </section>
 <section id="access" class="access" aria-labelledby="access-title">
 <h2 id="access-title">Owner sign-in</h2>
-<p>Sign in to view private paper-trading data. Use your Signal Room viewer password, not your Supabase dashboard password.</p>
-<form id="signin"><label>Email<input id="login-email" name="email" type="email" autocomplete="username" required></label><label>Signal Room password<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form>
+<p>Sign in to view private paper-trading data. Use your Trade Watcher viewer password, not your Supabase dashboard password.</p>
+<form id="signin"><label>Email<input id="login-email" name="email" type="email" autocomplete="username" required></label><label>Trade Watcher password<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form>
 <p id="access-status" role="status"></p><a href="?demo" class="mode-link">Open fictional demo</a>
 </section>
 <section id="live-access" class="access live-access" hidden><p id="feed-status" role="status"></p><button type="button" id="sign-out">Sign out</button></section>
 <details class="access account" id="account" hidden><summary>Change viewer password</summary>
-<p>Use your current Signal Room password, then choose a new one. We recommend a long password you haven't shared or used elsewhere.</p>
+<p>Use your current Trade Watcher password, then choose a new one. We recommend a long password you haven't shared or used elsewhere.</p>
 <form id="change-password">
 <label>Current password<input id="current-password" type="password" autocomplete="current-password" required></label>
 <label>New password<input id="new-password" type="password" autocomplete="new-password" minlength="8" required></label>
@@ -51,6 +51,6 @@
 <noscript><p>Turn on JavaScript to see the demo dashboard. No real trades or controls are connected.</p></noscript>
 </div>
 </main>
-<footer class="frame footer"><span>SIGNAL ROOM / SANDBOX</span><span>Paper trading only. No trading controls.</span></footer>
+<footer class="frame footer"><span>TRADE WATCHER / SANDBOX</span><span>Paper trading only. No trading controls.</span></footer>
 </body>
 </html>
