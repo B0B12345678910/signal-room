@@ -5,27 +5,38 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="color-scheme" content="dark">
 <meta name="description" content="A read-only demo of a two-bot paper-trading dashboard. All data is fictional.">
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src 'none'; object-src 'none'; base-uri 'none'; form-action 'none'">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; connect-src https://xsjszyfqkvdwormvewnw.supabase.co; object-src 'none'; base-uri 'none'; form-action 'none'">
 <title>Signal Room | Paper Trading Demo</title>
 <link rel="stylesheet" href="style.css">
 <script src="app.js" defer></script>
+<script src="live.js" defer></script>
 </head>
 <body>
 <a class="skip" href="#brains">Skip to bots</a>
-<header class="masthead"><div class="frame mast-inner"><a class="logo" href="#top" aria-label="Signal Room home"><span class="mark" aria-hidden="true">⌁</span><span>SIGNAL<span class="logo-light">ROOM</span></span></a><div class="mast-badges"><span class="badge demo">DEMO DATA</span><span class="badge lock">READ ONLY</span></div></div></header>
+<header class="masthead"><div class="frame mast-inner"><a class="logo" href="#top" aria-label="Signal Room home"><span class="mark" aria-hidden="true">⌁</span><span>SIGNAL<span class="logo-light">ROOM</span></span></a><div class="mast-badges"><span class="badge demo" id="mode-label">PRIVATE FEED</span><span class="badge lock">READ ONLY</span></div></div></header>
 <main class="frame" id="top">
 <section class="hero" aria-labelledby="hero-title">
 <div class="eyebrow"><b></b> PAPER TRADING / OBSERVATION DECK</div>
 <h1 id="hero-title">Inside the <span>bots.</span></h1>
 <p class="intro">See what each bot is watching, why it makes a move, and how its paper trades are doing.</p>
-<div class="session"><span><b></b> Fictional session</span><span>10:42 AM ET snapshot</span><span class="desktop-only">No live feed connected</span></div>
+<div class="session" id="demo-session" hidden><span><b></b> Fictional session</span><span>10:42 AM ET snapshot</span><span class="desktop-only">No live feed connected</span></div>
 </section>
+<section id="access" class="access" aria-labelledby="access-title">
+<h2 id="access-title">Owner sign-in</h2>
+<p>Sign in to view private paper-trading data. Use your Signal Room viewer password, not your Supabase dashboard password.</p>
+<form id="signin"><label>Email<input id="login-email" name="email" type="email" autocomplete="username" required></label><label>Signal Room password<input id="login-password" name="password" type="password" autocomplete="current-password" required></label><button type="submit">Sign in</button></form>
+<p id="access-status" role="status"></p><a href="?demo" class="mode-link">Open fictional demo</a>
+</section>
+<section id="live-access" class="access live-access" hidden><p id="feed-status" role="status"></p><button type="button" id="sign-out">Sign out</button></section>
+<p id="demo-access" hidden><a href="./" class="mode-link">Back to private feed</a></p>
+<div id="data-view" hidden>
 <div class="section-bar" id="brains"><h2>Bot brains</h2><span>01 / 02</span></div>
 <nav class="bot-jump" aria-label="Jump to bot"><a href="#kiro">01 <strong>Kiro</strong><span>↓</span></a><a href="#antigravity">02 <strong>Antigravity</strong><span>↓</span></a></nav>
 <div class="boards" id="boards"></div>
 <noscript><p>Turn on JavaScript to see the demo dashboard. No real trades or controls are connected.</p></noscript>
+</div>
 </main>
-<footer class="frame footer"><span>SIGNAL ROOM / SANDBOX</span><span>Fictional examples only. No broker connection or trading controls.</span></footer>
+<footer class="frame footer"><span>SIGNAL ROOM / SANDBOX</span><span>Paper trading only. No trading controls.</span></footer>
 <template id="brain-drawing">
 <svg viewBox="0 0 420 184" aria-hidden="true" class="brain-svg">
  <path class="orbit" d="M38 93h344M210 8v171M97 35l226 116M97 151 323 35"/>
