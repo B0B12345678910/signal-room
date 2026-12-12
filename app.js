@@ -26,14 +26,14 @@ function event([time,kind,title,detail],i,show){
  const line=el('button','event-show');line.type='button';line.setAttribute('aria-label',`Show ${time} ${kind.toLowerCase()} on the decision map: ${title}`);line.append(el('span',`event-type ${kind.toLowerCase()}-type`,kind.toUpperCase()),el('strong','',title),el('span','event-arrow','↗'));line.addEventListener('click',()=>show(i,true,true));body.append(line,el('p','',detail));row.append(stamp,body);return row;
 }
 function position({symbol,shares,entry,mark}){
- const row=el('li','position'),left=el('div'),right=el('span'),pnl=(mark-entry)*shares;
+ const row=el('li','position'),left=el('div'),right=el('span'),pnl=mark===null?null:(mark-entry)*shares;
  left.append(el('strong','',`${symbol} · ${shares} ${shares===1?'share':'shares'}`),el('small','',`${usd.format(entry)} entry`));
- right.append(el('strong',tone(pnl),signed(pnl)),el('small','',`${usd.format(mark)} mark`));row.append(left,right);return row;
+ right.append(pnl===null?el('small','','Mark unavailable'):el('strong',tone(pnl),signed(pnl)));if(pnl!==null)right.append(el('small','',`${usd.format(mark)} mark`));row.append(left,right);return row;
 }
 function trade({time,symbol,side,qty,price,pnl}){
  const row=el('li','trade'),left=el('div'),right=el('span');
  left.append(el('strong','',`${side} ${qty} ${symbol}`),el('small','',`${time} ET · ${usd.format(price)} / share`));
- if(pnl!==undefined)right.append(el('strong',tone(pnl),signed(pnl)),el('small','','Realized'));else right.append(el('small','','Opening fill'));
+ if(pnl!==undefined)right.append(el('strong',tone(pnl),signed(pnl)),el('small','','Realized'));else right.append(el('small','','Paper fill'));
  row.append(left,right);return row;
 }
 function makeBoard(bot){
@@ -42,7 +42,7 @@ function makeBoard(bot){
  const head=el('div','bot-head'), title=el('div'), name=el('h3','',bot.name), status=el('span','status');
  name.id=`${id}-title`;title.append(el('div','kicker',`BRAIN ${bot.n}`),name);status.append(el('b'),document.createTextNode(bot.status));head.append(title,status);
  const map=el('figure','map'),caption=el('figcaption','map-caption');
- caption.append(el('span','','DECISION MAP'),el('span','','DEMO REPLAY'));
+ caption.append(el('span','','DECISION MAP'),el('span','',bot.live?'DECISION REPLAY':'DEMO REPLAY'));
  const diagram=document.querySelector('#brain-drawing').content.cloneNode(true);
  const legend=el('div','map-legend');legend.setAttribute('aria-hidden','true');
  const phases={scan:'Scan',check:'Check rules',manage:'Manage trade'};
@@ -55,8 +55,8 @@ function makeBoard(bot){
  let selected=0;
  function show(index,pulse=false,moveFocus=false){
   selected=Math.min(Math.max(0,index),bot.events.length-1);
-  const [time,kind,title,,phase,symbol,state]=bot.events[selected];map.dataset.phase=phase;map.dataset.state=state??'active';
-  mapState.textContent=`${time} ET · ${symbol} · ${phases[phase]} / ${state??kind}`;mapDetail.textContent=title;
+  const entry=bot.events[selected]; if(!entry){mapState.textContent='Waiting for decisions';mapDetail.textContent='No decisions reported.';step.textContent='0 / 0';older.disabled=newer.disabled=true;return;} const [time,kind,title,,phase,symbol,state]=entry;map.dataset.phase=phase;map.dataset.state=state??'active';
+  mapState.textContent=`${time} ET · ${symbol || 'Session'} · ${phases[phase]} / ${state??kind}`;mapDetail.textContent=title;
   step.textContent=`Replay ${bot.events.length-selected}/${bot.events.length}`;
   older.disabled=selected===bot.events.length-1;newer.disabled=selected===0;
   map.querySelector('.is-pulsing')?.classList.remove('is-pulsing');
@@ -65,11 +65,11 @@ function makeBoard(bot){
  }
  older.addEventListener('click',()=>show(selected+1,true));newer.addEventListener('click',()=>show(selected-1,true));show(0);
  const watch=el('p','watch');watch.append(el('span','','WATCHLIST'),...bot.watch.map(s=>el('span','',s)));
- const metrics=el('dl','metrics'),realized=bot.trades.reduce((total,t)=>total+(t.pnl??0),0),unrealized=bot.positions.reduce((total,p)=>total+(p.mark-p.entry)*p.shares,0),net=realized+unrealized;
+ const metrics=el('dl','metrics'),realized=bot.realized??bot.trades.reduce((total,t)=>total+(t.pnl??0),0),unrealized=bot.unrealized===null?null:bot.unrealized??bot.positions.reduce((total,p)=>total+(p.mark-p.entry)*p.shares,0),net=unrealized===null?null:realized+unrealized;
  map.dataset.pnl=net>0?'gain':net<0?'loss':'flat';
- metrics.append(metric('Session P&L',signed(net),tone(net)),metric('Open positions',bot.positions.length),metric('Paper fills',bot.trades.length));
+ metrics.append(metric(net===null?'Realized P&L':'Session P&L',bot.awaiting?'N/A':signed(net??realized),bot.awaiting?'':tone(net??realized)),metric('Open positions',bot.awaiting?'N/A':bot.positions.length),metric(bot.live?'Reported trades':'Paper fills',bot.trades.length));
  const tabs=el('div','tabs'), views=el('div','views');tabs.setAttribute('role','tablist');tabs.setAttribute('aria-label',`${bot.name} views`);
- const definitions=[['Decision log','Decision log · ET',listOf('events',bot.events.map((e,i)=>event(e,i,show)),'No decisions yet.')],['Positions','Open paper positions',listOf('positions',bot.positions.map(position),'No open paper positions.')],['Trades','Session paper fills',listOf('trades',bot.trades.map(trade),'No paper fills yet.')]];
+ const definitions=[['Decision log','Decision log · ET',listOf('events',bot.events.map((e,i)=>event(e,i,show)),'No decisions yet.')],['Positions','Open paper positions',listOf('positions',bot.positions.map(position),'No open paper positions.')],['Trades',bot.live?'Reported paper trades':'Session paper fills',listOf('trades',bot.trades.map(trade),'No paper fills yet.')]];
  const select=(idx,focus=false)=>{
   [...tabs.children].forEach((t,i)=>{t.setAttribute('aria-selected',i===idx);t.tabIndex=i===idx?0:-1;views.children[i].hidden=i!==idx;});
   if(focus)tabs.children[idx].focus();
@@ -80,11 +80,13 @@ function makeBoard(bot){
   tab.addEventListener('click',()=>select(i));tab.addEventListener('keydown',e=>{
    const next={ArrowLeft:(i+2)%3,ArrowRight:(i+1)%3,Home:0,End:2}[e.key];if(next!==undefined){e.preventDefault();select(next,true);}
   });
-  view.append(el('h4','',heading),content);if(i===1)view.append(el('p','footnote',`Unrealized: ${signed(unrealized)}`));if(i===2)view.append(el('p','footnote',`Realized: ${signed(realized)}`));
+  view.append(el('h4','',heading),content);if(i===1)view.append(el('p','footnote',`Unrealized: ${unrealized===null?'unavailable':signed(unrealized)}`));if(i===2)view.append(el('p','footnote',`Realized: ${signed(realized)}`));
   tabs.append(tab);views.append(view);
  });
  select(0);
  board.append(head,map,watch,metrics,tabs,views);
  return board;
 }
-document.querySelector('#boards').append(...bots.map(makeBoard));
+function drawBoards(models){document.querySelector('#boards').replaceChildren(...models.map(makeBoard));}
+
+if(!document.querySelector("#signin"))drawBoards(bots);
